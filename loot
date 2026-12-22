@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+
+source "$(dirname "$0")/loot-data.sh"
+source "$(dirname "$0")/rarity-colors.sh"
+
+if ! [[ $1 =~ ^[0-9]+$ ]] || (( $1 <= 0 )); then
+	echo "${clrError}Error: expected a positive whole number${clrDefault}"
+	echo "${clrError}Usage: ./loot <counter>${clrDefault}" >&2; exit 1
+fi
+
+roll() {
+	echo $(( RANDOM % $1 ))
+}
+
+setName() {
+	local base=${bases[baseId]}
+	local prefix=${prefixes[prefId]}
+	local adj=${adjSuffixes[adjId]}
+	local noun=${nounSuffixes[nounId]}
+	
+	local ending=""
+	(( adjId && nounId )) && ending="of $adj $noun"
+	(( adjId && !nounId )) && ending="of ${nounSuffixes[adjId]}"
+	(( !adjId && nounId )) && ending="of $noun"
+
+	local text=$base
+	local clr=${colors[0]}
+
+	# Uncommon
+	(( prefId || adjId || nounId )) && { clr=${colors[1]}; text="$prefix $base $ending"; }
+
+	# Magic
+	(( prefId && adjId && nounId )) && clr=${colors[2]} 
+
+	# Rare	
+	(( adjId && adjId == nounId )) && { clr=${colors[3]}; text="$prefix $base of the ${rareSuffixes[adjId - 1]}"; }
+
+	# Epic
+	(( prefId && prefId == adjId && prefId == nounId )) && { clr=${colors[4]}; text="${epicNames[prefId - 1]}"; }
+
+	text=$(echo $text)
+	echo "${clr}[${text^}]${colors[0]}"
+}
+
+spawnItem() {
+	baseId=$(roll ${#bases[@]})
+	prefId=$(roll ${#prefixes[@]})
+	adjId=$(roll ${#adjSuffixes[@]})
+	nounId=$(roll ${#nounSuffixes[@]})
+
+	echo "You have picked up $(setName)!"
+}
+
+for (( i = 0; i < $1; i++ )); do
+	spawnItem
+	sleep .05
+done
