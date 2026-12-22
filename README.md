@@ -5,7 +5,7 @@ Bash script that drops random loot with ARPG-style names and rarity colors. Bash
 ## Run
 
 ```bash
-./new-loot 10
+./loot 10
 ```
 
 The number is how many items to drop. Needs bash 4+ (Linux or WSL).
